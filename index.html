@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紫色圆形图标</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #f0f0f0;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .purple-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #9c27b0;
+            position: absolute;
+            cursor: grab;
+            box-shadow: 0 0 20px rgba(156, 39, 176, 0.5);
+            transition: transform 0.1s ease-out;
+            z-index: 1000;
+        }
+        
+        .purple-circle:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+        }
+        
+        .trail {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: rgba(156, 39, 176, 0.6);
+            pointer-events: none;
+            animation: trail-fade 1s ease-out forwards;
+        }
+        
+        @keyframes trail-fade {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fade-in 0.3s ease-out;
+        }
+        
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .cheat-window {
+            width: 800px;
+            height: 500px;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 5px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            animation: slide-in 0.3s ease-out;
+        }
+        
+        @keyframes slide-in {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .cheat-header {
+            display: flex;
+            background-color: rgba(30, 30, 30, 0.9);
+            padding: 10px 0;
+            border-bottom: 1px solid #444;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'Arial', sans-serif;
+            font-size: 14px;
+        }
+        
+        .tab:hover {
+            background-color: rgba(156, 39, 176, 0.3);
+        }
+        
+        .tab.active {
+            background-color: rgba(156, 39, 176, 0.5);
+        }
+        
+        .cheat-content {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .feature-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .feature-item {
+            background-color: rgba(30, 30, 30, 0.9);
+            border-radius: 5px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Arial', sans-serif;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            min-height: 40px;
+            overflow: hidden;
+            border: 1px solid rgba(156, 39, 176, 0.2);
+        }
+        
+        .feature-item:hover {
+            background-color: rgba(156, 39, 176, 0.2);
+        }
+        
+        .feature-item.active {
+            background-color: rgba(156, 39, 176, 0.5);
+        }
+        
+        .feature-item.dragging {
+            opacity: 0.7;
+            box-shadow: 0 0 15px rgba(156, 39, 176, 0.8);
+            transform: scale(1.02);
+        }
+        
+        .feature-toggle {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: #9c27b0;
+            font-size: 14px;
+        }
+        
+        .feature-name {
+            flex: 1;
+        }
+        
+        .feature-collapse {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-collapse.collapsed {
+            transform: rotate(-90deg);
+        }
+        
+        .feature-details {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #444;
+            transition: all 0.3s ease;
+            max-height: 200px;
+            overflow: hidden;
+        }
+        
+        .feature-details.collapsed {
+            max-height: 0;
+            margin-top: 0;
+            padding-top: 0;
+            border-top: none;
+        }
+        
+        .cheat-footer {
+            padding: 10px;
+            border-top: 1px solid #444;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            font-size: 12px;
+        }
+        
+        .status-text {
+            color: #9c27b0;
+        }
+        
+        .notification {
+            position: relative;
+            background-color: rgba(156, 39, 176, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            max-width: 300px;
+        }
+        
+        .notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .notification.close {
+            background-color: rgba(255, 100, 100, 0.9);
+        }
+        
+        .notification-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="purple-circle"></div>
+    <div class="overlay" id="overlay">
+        <div class="cheat-window">
+            <div class="cheat-header">
+                <div class="tab active">Combat</div>
+                <div class="tab">Movement</div>
+                <div class="tab">Player</div>
+                <div class="tab">Misc</div>
+                <div class="tab">Visual</div>
+            </div>
+            <div class="cheat-content">
+                <div class="tab-content active" id="combat-content">
+                    <div class="feature-container">
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">抗凝止</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>防止被敌人控制或减速</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">无限速</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>获得无限的移动速度</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">飞檐走壁</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>可以在垂直表面上行走</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">预判游戏</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>提前预测敌人的行动</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">水下呼吸</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>在水下无限呼吸</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="movement-content">
+                    <div class="feature-container">
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">疾跑增强</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>增强疾跑速度和持续时间</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">缓降</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>缓慢下降，避免摔落伤害</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">超级跳跃</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>获得超高的跳跃能力</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">自动疾跑</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自动保持疾跑状态</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">防掉落</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>防止掉入虚空</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">点击破坏</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>点击即可破坏方块</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">飞行</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自由飞行模式</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">箱子穿墙</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>可以穿墙打开箱子</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">懒人跑环</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自动完成跑环任务</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="player-content">
+                    <div class="feature-container">
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">角色增速</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>提升角色移动速度</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">夜视</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>在黑暗中也能看清</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">饱腹</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>永远保持饱腹状态</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">自由视角</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自由移动视角</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">放置破坏</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>放置和破坏方块</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">防摔落</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>防止摔落伤害</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">防窒息</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>防止窒息伤害</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">快速吃食物</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>瞬间吃掉食物</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="misc-content">
+                    <div class="feature-container">
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">懒人光环</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自动收集周围物品</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">停止发包</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>停止发送数据包</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">左键模式</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自动左键点击</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">模糊队友</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>模糊显示队友位置</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">生成生物</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>生成各种生物</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">刷物品</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>刷出任意物品</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">自由挂机</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>自动挂机操作</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">超级破坏</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>快速破坏方块</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">快速放置</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>快速放置方块</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="visual-content">
+                    <div class="feature-container">
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">色彩校正</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>调整游戏色彩</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">物品高亮</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>高亮显示物品</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">实体线条</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>显示实体轮廓</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">快速换手</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>快速切换物品</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">物品变大</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>放大物品显示</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">安全挖矿</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>安全挖矿模式</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">平滑季节</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>平滑季节过渡</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">天气染色</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>改变天气颜色</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">粒子效果</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>增强粒子效果</p>
+                            </div>
+                        </div>
+                        <div class="feature-item" draggable="true">
+                            <div class="feature-toggle">+</div>
+                            <div class="feature-name">实体健康值</div>
+                            <div class="feature-collapse">▼</div>
+                            <div class="feature-details">
+                                <p>显示实体血量</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="cheat-footer">
+                <div class="status-text">妖猫Helper | Eric Pro提供辅助</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-container" id="notificationContainer"></div>
+    
+    <script>
+        const circle = document.querySelector('.purple-circle');
+        const overlay = document.getElementById('overlay');
+        const tabs = document.querySelectorAll('.tab');
+        const notificationContainer = document.getElementById('notificationContainer');
+        const featureContainer = document.querySelector('.feature-container');
+        
+        // 初始化圆形位置
+        circle.style.left = '50px';
+        circle.style.top = '50px';
+        
+        let isDragging = false;
+        let startX, startY, offsetX, offsetY;
+        let draggedItem = null;
+        
+        // 鼠标按下事件
+        circle.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startY = e.clientY;
+            offsetX = circle.offsetLeft;
+            offsetY = circle.offsetTop;
+        });
+        
+        // 鼠标移动事件
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const currentX = e.clientX;
+                const currentY = e.clientY;
+                const dx = currentX - startX;
+                const dy = currentY - startY;
+                
+                // 更新圆形位置
+                circle.style.left = (offsetX + dx) + 'px';
+                circle.style.top = (offsetY + dy) + 'px';
+                
+                // 创建拖尾
+                createTrail(offsetX + dx, offsetY + dy);
+                
+                // 更新偏移量
+                offsetX += dx;
+                offsetY += dy;
+                startX = currentX;
+                startY = currentY;
+            }
+        });
+        
+        // 鼠标释放事件
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+        
+        // 创建拖尾
+        function createTrail(x, y) {
+            const trail = document.createElement('div');
+            trail.classList.add('trail');
+            trail.style.left = x + 'px';
+            trail.style.top = y + 'px';
+            document.body.appendChild(trail);
+            
+            // 1秒后移除拖尾
+            setTimeout(() => {
+                trail.remove();
+            }, 1000);
+        }
+        
+        // 点击圆形打开外挂窗口
+        circle.addEventListener('click', () => {
+            overlay.style.display = 'flex';
+        });
+        
+        // 点击背景关闭外挂窗口
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                overlay.style.display = 'none';
+            }
+        });
+        
+        // 标签页切换
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                // 移除所有标签页的活动状态
+                tabs.forEach(t => t.classList.remove('active'));
+                // 添加当前标签页的活动状态
+                tab.classList.add('active');
+                
+                // 隐藏所有标签内容
+                const tabContents = document.querySelectorAll('.tab-content');
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // 显示当前标签页的内容
+                const contentId = ['combat-content', 'movement-content', 'player-content', 'misc-content', 'visual-content'][index];
+                document.getElementById(contentId).classList.add('active');
+            });
+        });
+        
+        // 收起/展开功能
+        const allFeatureItems = document.querySelectorAll('.feature-item');
+        const featureStates = {}; // 存储每个功能项的开关状态
+        
+        allFeatureItems.forEach(item => {
+            const featureName = item.querySelector('.feature-name').textContent;
+            featureStates[featureName] = false; // 初始化为关闭状态
+            
+            const collapseBtn = item.querySelector('.feature-collapse');
+            const details = item.querySelector('.feature-details');
+            
+            collapseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                collapseBtn.classList.toggle('collapsed');
+                details.classList.toggle('collapsed');
+            });
+            
+            // 点击功能项
+            item.addEventListener('click', () => {
+                const currentState = featureStates[featureName];
+                const newState = !currentState;
+                featureStates[featureName] = newState;
+                
+                if (newState) {
+                    // 开启功能 - 允许同时开启多个功能
+                    // 添加当前功能项的活动状态
+                    item.classList.add('active');
+                    
+                    // 自动展开当前功能项的详细信息
+                    if (details.classList.contains('collapsed')) {
+                        collapseBtn.classList.remove('collapsed');
+                        details.classList.remove('collapsed');
+                    }
+                    
+                    // 显示开启通知
+                    showNotification(`已开启${featureName}`, false);
+                } else {
+                    // 关闭功能
+                    item.classList.remove('active');
+                    
+                    // 显示关闭通知
+                    showNotification(`关闭${featureName}`, true);
+                }
+            });
+            
+            // 拖动功能
+            item.addEventListener('dragstart', (e) => {
+                draggedItem = item;
+                setTimeout(() => {
+                    item.classList.add('dragging');
+                }, 0);
+            });
+            
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+                draggedItem = null;
+            });
+        });
+        
+        // 拖放区域 - 为每个标签页的容器添加拖放功能
+        const allFeatureContainers = document.querySelectorAll('.feature-container');
+        
+        allFeatureContainers.forEach(container => {
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(container, e.clientY);
+                if (afterElement == null) {
+                    container.appendChild(draggedItem);
+                } else {
+                    container.insertBefore(draggedItem, afterElement);
+                }
+            });
+        });
+        
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.feature-item:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+        
+        // 显示通知 - 支持多个通知同时显示
+        function showNotification(message, isClose = false) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            
+            // 根据是否是关闭操作设置不同的背景色
+            if (isClose) {
+                notification.classList.add('close');
+            }
+            
+            // 添加到通知容器
+            notificationContainer.appendChild(notification);
+            
+            // 触发动画
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // 3秒后自动消失
+            setTimeout(() => {
+                notification.classList.remove('show');
+                // 等待动画完成后移除元素
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
